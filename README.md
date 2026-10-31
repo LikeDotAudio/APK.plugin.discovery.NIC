@@ -48,3 +48,7 @@ docker run --rm --network host --cap-drop ALL --cap-add NET_RAW -v "$PWD/target/
 Self test over the bus: publish `engaged` (retained) to `outgoing/selftest`, then `all` to
 `outgoing/selftest_run`. `Own` depth proves the config, the mailbox, a baked LLDP frame and the
 netlink bounds check; `Device` depth asks the kernel for its links.
+
+<!-- wiki:smoke -->
+**Smoke test** — ✅ PASS 2/2 since 2026-10-31 12:49 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+<!-- /wiki:smoke -->
