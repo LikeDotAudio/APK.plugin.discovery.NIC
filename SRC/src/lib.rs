@@ -173,6 +173,7 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
     let mut since = presence::Presence::new();
     let mut neighbours_known: HashSet<String> = HashSet::new();
     let mut partners_known: HashSet<String> = HashSet::new();
+    let mut interfaces_known: HashSet<String> = HashSet::new();
     let mut last_detail = String::new();
     let mut state: Vec<(String, Vec<u8>)> = Vec::new();
     loop {
@@ -181,8 +182,16 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
         let now = now_secs();
         let mut this: HashMap<String, String> = HashMap::new();
 
+        // Every interface is sighted every sweep (ROAD-3437 step 3): the
+        // engine builds its Network tab from Discovery/nic/+/record. No
+        // detail prefix — the runner's retained `name`/`model` would sit on
+        // the panel's own leaves of those names.
+        let mut interfaces_now = HashSet::new();
         for f in &s.interfaces {
             this.extend(publish::interface_fields(f, &s.dns, since.since(&format!("if:{}", f.key), now)));
+            let sighting = publish::interface_sighting(f, &s.dns);
+            apk_plugin_runner::presence::seen(&sighting, None);
+            interfaces_now.insert(sighting.device_id());
         }
         let mut neighbours_now = HashSet::new();
         for n in &s.neighbours {
@@ -194,7 +203,7 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
         let mut partners_now = HashSet::new();
         for f in &s.interfaces {
             if let Some(p) = &f.partner {
-                apk_plugin_runner::presence::seen(&publish::partner_sighting(p), Some(&publish::prefix("Partner", &p.key())));
+                apk_plugin_runner::presence::seen(&publish::partner_sighting(p, f), Some(&publish::prefix("Partner", &p.key())));
                 this.extend(publish::partner_fields(p, f));
                 partners_now.insert(p.key());
             }
@@ -207,7 +216,11 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
         for gone in partners_known.difference(&partners_now) {
             apk_plugin_runner::presence::gone(&publish::partner_gone_id(gone));
         }
+        for gone in interfaces_known.difference(&interfaces_now) {
+            apk_plugin_runner::presence::gone(gone);
+        }
         neighbours_known = neighbours_now;
+        interfaces_known = interfaces_now;
         partners_known = partners_now;
 
         for (topic, value) in this {

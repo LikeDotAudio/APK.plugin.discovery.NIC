@@ -14,6 +14,7 @@
 //! test holds every binding to [`INTERFACE_KEYS`].
 
 use apkaudio_contracts::device_publish::Sighting;
+use apkaudio_contracts::device_record::{DeviceRecordExtra, DeviceRecordExtraNicInterface, DeviceRecordExtraNicNeighbor, DeviceRecordExtraNicPartner};
 use apkaudio_contracts::presence;
 use apkaudio_contracts::topics::{self, sanitize_segment};
 use serde_json::json;
@@ -181,22 +182,91 @@ pub fn partner_fields(p: &Partner, f: &Interface) -> Vec<(String, String)> {
     PARTNER_KEYS.iter().zip(values).map(|(k, v)| (format!("{pre}/{k}"), v)).collect()
 }
 
+/// The value of the leaf named `leaf` (the last topic segment) in a field
+/// list — so a record's extra carries exactly what the private leaf says.
+fn leaf(fields: &[(String, String)], leaf: &str) -> Option<String> {
+    fields.iter().find(|(t, _)| t.rsplit('/').next() == Some(leaf)).map(|(_, v)| v.clone())
+}
+
+/// The topic segment a field list is filed under (`…/Device/{category}/{key}/{field}`).
+fn filed_under(fields: &[(String, String)]) -> String {
+    fields.first().and_then(|(t, _)| t.rsplit('/').nth(1)).unwrap_or_default().to_string()
+}
+
+/// An interface as presence (ROAD-3437 step 3): identity is its MAC when the
+/// survey keyed it by that MAC (a physical NIC), else its name — a bridge or
+/// VLAN borrows its parent's MAC and must not share its id. The record's
+/// `extra.nicInterface` carries the panel's leaves verbatim; counters are left
+/// out so the record does not tick every sweep.
+pub fn interface_sighting(f: &Interface, dns: &[String]) -> Sighting {
+    let fields = interface_fields(f, dns, 0);
+    let mac = if f.link.perm_mac.is_empty() { f.link.mac.as_str() } else { f.link.perm_mac.as_str() };
+    let by_mac = !mac.is_empty() && f.key == sanitize_segment(mac);
+    let get = |k: &str| leaf(&fields, k);
+    let extra = DeviceRecordExtraNicInterface {
+        key: filed_under(&fields),
+        name: get("name"),
+        role: get("role"),
+        mac: get("mac"),
+        ipv4: get("ipv4"),
+        ipv6: get("ipv6"),
+        gateway4: get("gateway4"),
+        operstate: get("operstate"),
+        speed: get("speed"),
+        driver: get("driver"),
+        neighbours: get("neighbours"),
+        partner_system: get("partner_system"),
+        partner_port: get("partner_port"),
+    };
+    Sighting::new(PROTO, if by_mac { mac } else { &f.link.name })
+        .class("Network Interface")
+        .made_by("", &get("model").unwrap_or_default())
+        .serial(if by_mac { mac } else { &f.link.name })
+        .extra(DeviceRecordExtra { nic_interface: Some(extra), ..Default::default() })
+}
+
 /// A neighbour as presence: identity is its MAC (carried as the serial),
-/// reached at its first IP.
+/// reached at its first IP; `extra.nicNeighbor` is its leaves verbatim (the
+/// ARP `state` is left out — it flips every few seconds).
 pub fn neighbour_sighting(n: &NeighbourRow) -> Sighting {
+    let fields = neighbour_fields(n);
+    let get = |k: &str| leaf(&fields, k);
+    let extra = DeviceRecordExtraNicNeighbor {
+        key: filed_under(&fields),
+        mac: get("mac"),
+        ips: get("ips"),
+        name: get("name"),
+        interface: get("interface"),
+        gateway: get("gateway"),
+    };
     let address = n.ips.iter().next().map(|i| i.to_string()).unwrap_or_else(|| n.mac.clone());
     Sighting::new("nic", &address)
         .class(if n.gateway || n.router { "Router" } else { "Network host" })
         .serial(&n.mac)
         .notes(&format!("on {}", n.interface))
+        .extra(DeviceRecordExtra { nic_neighbor: Some(extra), ..Default::default() })
 }
 
 pub fn neighbour_gone_id(mac: &str) -> String {
     Sighting::new("nic", "").serial(mac).device_id()
 }
 
-/// The switch at the far end: identity is its chassis id.
-pub fn partner_sighting(p: &Partner) -> Sighting {
+/// The switch at the far end: identity is its chassis id; `extra.nicPartner`
+/// is its leaves verbatim, `interface` being ours that hears it.
+pub fn partner_sighting(p: &Partner, f: &Interface) -> Sighting {
+    let fields = partner_fields(p, f);
+    let get = |k: &str| leaf(&fields, k);
+    let extra = DeviceRecordExtraNicPartner {
+        key: filed_under(&fields),
+        name: get("name"),
+        port_id: get("port_id"),
+        port_description: get("port_description"),
+        protocol: get("protocol"),
+        management: get("management"),
+        vlan: get("vlan"),
+        interface: get("interface"),
+        chassis_id: get("chassis_id"),
+    };
     let address = p.management.first().map(|i| i.to_string()).unwrap_or_else(|| p.source_mac.clone());
     let class = if p.capabilities.iter().any(|c| matches!(*c, "bridge" | "switch")) {
         "Switch"
@@ -210,6 +280,7 @@ pub fn partner_sighting(p: &Partner) -> Sighting {
         .made_by("", if p.platform.is_empty() { &p.system_description } else { &p.platform })
         .serial(&p.key())
         .notes(&p.system_name)
+        .extra(DeviceRecordExtra { nic_partner: Some(extra), ..Default::default() })
 }
 
 pub fn partner_gone_id(key: &str) -> String {
@@ -270,10 +341,76 @@ mod tests {
     #[test]
     fn a_switch_is_sighted_by_chassis_and_its_departure_names_the_same_id() {
         let p = eth0().partner.unwrap();
-        let s = partner_sighting(&p);
+        let s = partner_sighting(&p, &eth0());
         assert_eq!(s.device_class, "Switch");
         assert_eq!(s.device_id(), partner_gone_id(&p.key()));
         assert_eq!(partner_fields(&p, &eth0()).len(), PARTNER_KEYS.len());
+    }
+
+    /// ROAD-3437 step 3: each record's extra is the private leaves verbatim,
+    /// keyed by the very segment the private tree files the thing under.
+    #[test]
+    fn every_record_extra_carries_the_leaves_and_key_verbatim() {
+        let f = eth0();
+        let dns = vec!["1.1.1.1".to_string()];
+        let fields = interface_fields(&f, &dns, 7);
+        let v = |fields: &[(String, String)], k: &str| fields.iter().find(|(t, _)| t.ends_with(&format!("/{k}"))).map(|(_, v)| v.clone());
+        let s = interface_sighting(&f, &dns);
+        let x = s.extra.as_ref().and_then(|e| e.nic_interface.clone()).expect("nicInterface");
+        assert_eq!(fields[0].0, format!("{}/name", prefix("Interface", &x.key)));
+        assert_eq!(x.key, "00_1b_21_aa_bb_cc");
+        for (got, k) in [
+            (&x.name, "name"), (&x.role, "role"), (&x.mac, "mac"), (&x.ipv4, "ipv4"), (&x.ipv6, "ipv6"),
+            (&x.gateway4, "gateway4"), (&x.operstate, "operstate"), (&x.speed, "speed"), (&x.driver, "driver"),
+            (&x.neighbours, "neighbours"), (&x.partner_system, "partner_system"), (&x.partner_port, "partner_port"),
+        ] {
+            assert_eq!(got, &v(&fields, k), "nicInterface.{k}");
+        }
+        assert_eq!((x.partner_system.as_deref(), x.partner_port.as_deref()), (Some("core-sw-1"), Some("gi1/0/7")));
+        assert_eq!((s.device_class.as_str(), s.model.clone(), s.address.as_str()), ("Network Interface", v(&fields, "model").unwrap(), "00:1b:21:aa:bb:cc"));
+        // The id the loop says gone under is the id it was sighted under,
+        // and a VLAN borrowing the NIC's MAC gets its own (by name).
+        assert_eq!(s.device_id(), "nic:00:1b:21:aa:bb:cc");
+        let mut vlan = eth0();
+        vlan.key = "eth0_20".into();
+        vlan.link.name = "eth0.20".into();
+        let vs = interface_sighting(&vlan, &dns);
+        assert_ne!(vs.device_id(), s.device_id());
+        assert_eq!(vs.device_id(), interface_sighting(&vlan, &[]).device_id());
+        // Counters are not in the record: two sweeps that differ only there agree.
+        let mut busier = eth0();
+        busier.hw.stats = vec![("rx_bytes", 99)];
+        assert_eq!(serde_json::to_value(&interface_sighting(&busier, &dns).extra).unwrap(), serde_json::to_value(&s.extra).unwrap());
+
+        let p = f.partner.clone().unwrap();
+        let pf = partner_fields(&p, &f);
+        let y = partner_sighting(&p, &f).extra.and_then(|e| e.nic_partner).expect("nicPartner");
+        assert_eq!(pf[0].0, format!("{}/protocol", prefix("Partner", &y.key)));
+        for (got, k) in [
+            (&y.name, "name"), (&y.port_id, "port_id"), (&y.port_description, "port_description"), (&y.protocol, "protocol"),
+            (&y.management, "management"), (&y.vlan, "vlan"), (&y.interface, "interface"), (&y.chassis_id, "chassis_id"),
+        ] {
+            assert_eq!(got, &v(&pf, k), "nicPartner.{k}");
+        }
+        assert_eq!(y.interface.as_deref(), Some("eth0"));
+
+        let n = NeighbourRow {
+            mac: "52:54:00:12:34:56".into(),
+            ips: ["192.168.1.1".parse().unwrap()].into_iter().collect(),
+            interface: "eth0".into(),
+            interface_key: f.key.clone(),
+            state: "reachable",
+            router: false,
+            gateway: true,
+        };
+        let nf = neighbour_fields(&n);
+        let z = neighbour_sighting(&n).extra.and_then(|e| e.nic_neighbor).expect("nicNeighbor");
+        assert_eq!(nf[0].0, format!("{}/mac", prefix("Neighbor", &z.key)));
+        assert_eq!(z.key, "52_54_00_12_34_56");
+        for (got, k) in [(&z.mac, "mac"), (&z.ips, "ips"), (&z.name, "name"), (&z.interface, "interface"), (&z.gateway, "gateway")] {
+            assert_eq!(got, &v(&nf, k), "nicNeighbor.{k}");
+        }
+        assert_eq!((z.ips.as_deref(), z.gateway.as_deref()), (Some("192.168.1.1"), Some("yes")));
     }
 
     #[test]
