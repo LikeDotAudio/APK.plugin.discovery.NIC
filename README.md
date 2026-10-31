@@ -16,7 +16,7 @@ the switch and port at the far end of each wired port (LLDP/CDP, heard passively
 | **Capability** | `NET_RAW`, for the LLDP/CDP listen only; without it everything else still publishes and `detail` says why no partner is heard |
 | **Talks to** | the broker; the kernel (rtnetlink dumps, sysfs); listens — never sends — on each wired port |
 | **Bus token** | `nic` |
-| **CI** | `.github/workflows/ci.yml` → `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml` (cargo test + clippy alone, api shape, compose config) |
+| **CI** | `.github/workflows/ci.yml` → `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml@sdk-v0.9` (cargo test + clippy alone, api shape, compose config) |
 
 ## On the bus
 
