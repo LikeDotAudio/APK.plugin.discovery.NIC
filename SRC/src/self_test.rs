@@ -67,7 +67,48 @@ pub fn self_test(depth: Depth) -> Report {
         crate::Settings::from_ini(CONFIG_INI).map(|_| ()),
     ));
 
+    report.record(Check::from_result(
+        "lldp_parser_reads_a_known_frame",
+        Depth::Own,
+        "a baked LLDP frame names its chassis, port, system and VLAN",
+        lldp_known_frame(),
+    ));
+    report.record(Check::from_result(
+        "netlink_walk_refuses_a_lying_length",
+        Depth::Own,
+        "a netlink header whose length runs past the buffer is not read past it",
+        netlink_bounds(),
+    ));
+    report.record(Check::from_result(
+        "netlink_dumps_this_host",
+        Depth::Device,
+        "the kernel answers RTM_GETLINK with at least the loopback",
+        crate::netlink::links().and_then(|l| if l.is_empty() { Err("no links".into()) } else { Ok(()) }),
+    ));
+
     report
+}
+
+fn lldp_known_frame() -> Result<(), String> {
+    // dst, src, 0x88cc, chassis(MAC), port(ifname "p1"), ttl 120, sysname "sw", 802.1 VLAN 7, end
+    let frame: [u8; 46] = [
+        0x01, 0x80, 0xc2, 0, 0, 0x0e, 2, 0, 0, 0, 0, 1, 0x88, 0xcc,
+        0x02, 0x07, 4, 2, 0, 0, 0, 0, 9,
+        0x04, 0x03, 5, b'p', b'1',
+        0x06, 0x02, 0, 120,
+        0x0a, 0x02, b's', b'w',
+        0xfe, 0x06, 0x00, 0x80, 0xc2, 1, 0, 7,
+        0, 0,
+    ];
+    let p = crate::lldp::parse_frame(&frame).ok_or("the frame did not parse")?;
+    let got = (p.chassis_id.as_str(), p.port_id.as_str(), p.system_name.as_str(), p.vlan, p.ttl_s);
+    if got == ("02:00:00:00:00:09", "p1", "sw", Some(7), 120) { Ok(()) } else { Err(format!("read {got:?}")) }
+}
+
+fn netlink_bounds() -> Result<(), String> {
+    let mut buf = 999u32.to_ne_bytes().to_vec();
+    buf.extend([0u8; 16]);
+    if crate::netlink::messages(&buf).is_empty() { Ok(()) } else { Err("a 999-byte header was walked in a 20-byte buffer".into()) }
 }
 
 /// The four self-test topics, built. An error here is a module name that

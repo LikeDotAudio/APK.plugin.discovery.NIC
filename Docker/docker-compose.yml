@@ -16,6 +16,12 @@ name: apk-audio
 # DockTor's K8/plugin-includes.sh fails when it does not (PLAN-3395.01).
 x-apk-plugin: true
 
+# THE TWO SHARED VOLUMES (apk-audio-logs, apk-audio-mac-lookup-cache) are
+# declared once, in the engine's plugin-volumes.yml — not copied here, so the
+# owner's declaration cannot silently fork (audit 2026-10-30).
+include:
+  - path: "../../../DISCOVERY.Engine/Docker/plugin-volumes.yml"
+
 services:
   nic:
     extends:
@@ -25,23 +31,14 @@ services:
     # WHAT THIS IS, said by the container itself (PLAN-3409.01): DockTor reads
     # these with docker inspect, so its purpose and endpoint panes keep no list.
     labels:
-      audio.apk.purpose: "NIC — say in one line what this plugin finds or does"
-      audio.apk.purpose.what: "apk-nic on host networking: what it listens to or asks, and what it publishes."
-      audio.apk.purpose.why: "What would go unseen or undone without it."
+      audio.apk.purpose: "Network interfaces — what is there, what is plugged in, which MAC and IP"
+      audio.apk.purpose.what: "apk-nic on host networking: every interface (rtnetlink + /sys/class/net — MAC, burned-in MAC, driver, bus, speed, duplex, carrier, counters, bridge/bond/VLAN), every address, the default gateways and resolvers, the ARP/NDP neighbours, and the switch and port at the far end of each wired port (LLDP/CDP, heard passively). Published unkept under APK.audio/System/Protocols/nic/Device/{Interface,Neighbor,Partner}; one panel per interface."
+      audio.apk.purpose.why: "Without it the node's own wiring is invisible to the bus: which port is cabled to which switch port, on which VLAN, with which address, and who answers on it."
     command: ["apk-nic"]
-    # The node role that starts it. A service without a profile would start on
-    # every node (plugin-includes.sh refuses that).
     profiles: [discovery]
-
-# Declared exactly as plugin-base.yml declares them: include: refuses one
-# resource declared two ways (plugin-includes.sh `drift`).
-volumes:
-  apk-audio-logs:
-    name: apk-audio-logs
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: "${APKAUDIO_REPO:-${PWD}}/Documentation/LOGS"
-  mac-lookup-cache:
-    name: apk-audio-mac-lookup-cache
+    # NET_RAW, FOR LLDP/CDP ONLY: two AF_PACKET sockets (ethertype 0x88cc and
+    # 802.2 LLC) and the 01:80:c2:00:00:0e / 01:00:0c:cc:cc:cc memberships on
+    # each wired port. Nothing is ever sent. Without it the agent says so in
+    # `detail` and publishes everything else — netlink dumps and sysfs need
+    # no capability.
+    cap_add: [NET_RAW]

@@ -1,0 +1,11 @@
+{
+  "_note": {
+    "_": "This key is not a family. Keys beginning with _ are notes.",
+    "shape": "device_path Interface/+: each of this box's interfaces (…/nic/Device/Interface/<mac|name>/<field>) presents one panel. Neighbours and link partners are on the bus under Device/Neighbor and Device/Partner without a panel — there can be hundreds."
+  },
+  "nic": {
+    "tab": "9_NIC",
+    "tree": "7_Device_Consoles",
+    "device_path": "Interface/+"
+  }
+}

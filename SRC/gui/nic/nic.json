@@ -1,0 +1,683 @@
+{
+  "nic_Console": {
+    "type": "OcaBin",
+    "id": "50.100.41.1",
+    "geometry": {
+      "anchor": "NSEW"
+    },
+    "behavior": {
+      "overflow_ns": "auto",
+      "overflow_ew": "auto",
+      "fluid_ew": true
+    },
+    "description": {
+      "En": "NIC — ${model}",
+      "Fr": "NIC — ${model}",
+      "De": "NIC — ${model}",
+      "Es": "NIC — ${model}"
+    },
+    "blocks": {
+      "Interface": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Interface",
+          "Fr": "Interface",
+          "De": "Interface",
+          "Es": "Interface",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "name": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Interface",
+              "Fr": "Interface",
+              "De": "Interface",
+              "Es": "Interface"
+            },
+            "value_default": "---",
+            "device_state": "name",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "role": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Kind",
+              "Fr": "Kind",
+              "De": "Kind",
+              "Es": "Kind"
+            },
+            "value_default": "---",
+            "device_state": "role",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "mac": {
+            "type": "_TextInput",
+            "label": {
+              "En": "MAC",
+              "Fr": "MAC",
+              "De": "MAC",
+              "Es": "MAC"
+            },
+            "value_default": "---",
+            "device_state": "mac",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "perm_mac": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Burned-in MAC",
+              "Fr": "Burned-in MAC",
+              "De": "Burned-in MAC",
+              "Es": "Burned-in MAC"
+            },
+            "value_default": "---",
+            "device_state": "perm_mac",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "product": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Hardware",
+              "Fr": "Hardware",
+              "De": "Hardware",
+              "Es": "Hardware"
+            },
+            "value_default": "---",
+            "device_state": "product",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "driver": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Driver",
+              "Fr": "Driver",
+              "De": "Driver",
+              "Es": "Driver"
+            },
+            "value_default": "---",
+            "device_state": "driver",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "bus": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Bus",
+              "Fr": "Bus",
+              "De": "Bus",
+              "Es": "Bus"
+            },
+            "value_default": "---",
+            "device_state": "bus",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "slot": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Slot",
+              "Fr": "Slot",
+              "De": "Slot",
+              "Es": "Slot"
+            },
+            "value_default": "---",
+            "device_state": "slot",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "hw_ids": {
+            "type": "_TextInput",
+            "label": {
+              "En": "IDs",
+              "Fr": "IDs",
+              "De": "IDs",
+              "Es": "IDs"
+            },
+            "value_default": "---",
+            "device_state": "hw_ids",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "alias": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Alias",
+              "Fr": "Alias",
+              "De": "Alias",
+              "Es": "Alias"
+            },
+            "value_default": "---",
+            "device_state": "alias",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Link": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Link",
+          "Fr": "Link",
+          "De": "Link",
+          "Es": "Link",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "admin": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Admin",
+              "Fr": "Admin",
+              "De": "Admin",
+              "Es": "Admin"
+            },
+            "value_default": "---",
+            "device_state": "admin",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "operstate": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Oper state",
+              "Fr": "Oper state",
+              "De": "Oper state",
+              "Es": "Oper state"
+            },
+            "value_default": "---",
+            "device_state": "operstate",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "carrier": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Carrier",
+              "Fr": "Carrier",
+              "De": "Carrier",
+              "Es": "Carrier"
+            },
+            "value_default": "---",
+            "device_state": "carrier",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "speed": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Speed",
+              "Fr": "Speed",
+              "De": "Speed",
+              "Es": "Speed"
+            },
+            "value_default": "---",
+            "device_state": "speed",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "duplex": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Duplex",
+              "Fr": "Duplex",
+              "De": "Duplex",
+              "Es": "Duplex"
+            },
+            "value_default": "---",
+            "device_state": "duplex",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "mtu": {
+            "type": "_TextInput",
+            "label": {
+              "En": "MTU",
+              "Fr": "MTU",
+              "De": "MTU",
+              "Es": "MTU"
+            },
+            "value_default": "---",
+            "device_state": "mtu",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "master": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Member of",
+              "Fr": "Member of",
+              "De": "Member of",
+              "Es": "Member of"
+            },
+            "value_default": "---",
+            "device_state": "master",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "lower": {
+            "type": "_TextInput",
+            "label": {
+              "En": "On top of",
+              "Fr": "On top of",
+              "De": "On top of",
+              "Es": "On top of"
+            },
+            "value_default": "---",
+            "device_state": "lower",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "vlan": {
+            "type": "_TextInput",
+            "label": {
+              "En": "VLAN",
+              "Fr": "VLAN",
+              "De": "VLAN",
+              "Es": "VLAN"
+            },
+            "value_default": "---",
+            "device_state": "vlan",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Addressing": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Addressing",
+          "Fr": "Addressing",
+          "De": "Addressing",
+          "Es": "Addressing",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "ipv4": {
+            "type": "_TextInput",
+            "label": {
+              "En": "IPv4",
+              "Fr": "IPv4",
+              "De": "IPv4",
+              "Es": "IPv4"
+            },
+            "value_default": "---",
+            "device_state": "ipv4",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "ipv6": {
+            "type": "_TextInput",
+            "label": {
+              "En": "IPv6",
+              "Fr": "IPv6",
+              "De": "IPv6",
+              "Es": "IPv6"
+            },
+            "value_default": "---",
+            "device_state": "ipv6",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "gateway4": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Gateway v4",
+              "Fr": "Gateway v4",
+              "De": "Gateway v4",
+              "Es": "Gateway v4"
+            },
+            "value_default": "---",
+            "device_state": "gateway4",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "gateway6": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Gateway v6",
+              "Fr": "Gateway v6",
+              "De": "Gateway v6",
+              "Es": "Gateway v6"
+            },
+            "value_default": "---",
+            "device_state": "gateway6",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "dns": {
+            "type": "_TextInput",
+            "label": {
+              "En": "DNS",
+              "Fr": "DNS",
+              "De": "DNS",
+              "Es": "DNS"
+            },
+            "value_default": "---",
+            "device_state": "dns",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Connected": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Connected to",
+          "Fr": "Connected to",
+          "De": "Connected to",
+          "Es": "Connected to",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "partner": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Switch / port",
+              "Fr": "Switch / port",
+              "De": "Switch / port",
+              "Es": "Switch / port"
+            },
+            "value_default": "---",
+            "device_state": "partner",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "partner_protocol": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Heard by",
+              "Fr": "Heard by",
+              "De": "Heard by",
+              "Es": "Heard by"
+            },
+            "value_default": "---",
+            "device_state": "partner_protocol",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "partner_mgmt": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Switch address",
+              "Fr": "Switch address",
+              "De": "Switch address",
+              "Es": "Switch address"
+            },
+            "value_default": "---",
+            "device_state": "partner_mgmt",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "neighbours": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Neighbours",
+              "Fr": "Neighbours",
+              "De": "Neighbours",
+              "Es": "Neighbours"
+            },
+            "value_default": "---",
+            "device_state": "neighbours",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Counters": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Counters",
+          "Fr": "Counters",
+          "De": "Counters",
+          "Es": "Counters",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "rx_bytes": {
+            "type": "_TextInput",
+            "label": {
+              "En": "rx bytes",
+              "Fr": "rx bytes",
+              "De": "rx bytes",
+              "Es": "rx bytes"
+            },
+            "value_default": "---",
+            "device_state": "rx_bytes",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_bytes": {
+            "type": "_TextInput",
+            "label": {
+              "En": "tx bytes",
+              "Fr": "tx bytes",
+              "De": "tx bytes",
+              "Es": "tx bytes"
+            },
+            "value_default": "---",
+            "device_state": "tx_bytes",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "rx_packets": {
+            "type": "_TextInput",
+            "label": {
+              "En": "rx packets",
+              "Fr": "rx packets",
+              "De": "rx packets",
+              "Es": "rx packets"
+            },
+            "value_default": "---",
+            "device_state": "rx_packets",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_packets": {
+            "type": "_TextInput",
+            "label": {
+              "En": "tx packets",
+              "Fr": "tx packets",
+              "De": "tx packets",
+              "Es": "tx packets"
+            },
+            "value_default": "---",
+            "device_state": "tx_packets",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "rx_errors": {
+            "type": "_TextInput",
+            "label": {
+              "En": "rx errors",
+              "Fr": "rx errors",
+              "De": "rx errors",
+              "Es": "rx errors"
+            },
+            "value_default": "---",
+            "device_state": "rx_errors",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_errors": {
+            "type": "_TextInput",
+            "label": {
+              "En": "tx errors",
+              "Fr": "tx errors",
+              "De": "tx errors",
+              "Es": "tx errors"
+            },
+            "value_default": "---",
+            "device_state": "tx_errors",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "rx_dropped": {
+            "type": "_TextInput",
+            "label": {
+              "En": "rx dropped",
+              "Fr": "rx dropped",
+              "De": "rx dropped",
+              "Es": "rx dropped"
+            },
+            "value_default": "---",
+            "device_state": "rx_dropped",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_dropped": {
+            "type": "_TextInput",
+            "label": {
+              "En": "tx dropped",
+              "Fr": "tx dropped",
+              "De": "tx dropped",
+              "Es": "tx dropped"
+            },
+            "value_default": "---",
+            "device_state": "tx_dropped",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      }
+    }
+  }
+}

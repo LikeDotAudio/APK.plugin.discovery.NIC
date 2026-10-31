@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Image** | `apk-plugins:local`, built once for every plugin by `PODS/POD.THICK/DISCOVERY.Engine/Docker/Dockerfile` (target `plugins`) |
-| **Binary** | `/usr/local/bin/apk-nic` |
+| **Binary** | `/usr/local/bin/apk-nic` (the agent) and `/usr/local/bin/apk-nic-list` (one survey as JSON) |
 | **Started by** | the engine's `Docker/docker-compose.yml` `include:` list, profile `discovery` |
 | **Repository** | its own (private) GitHub repository, a submodule at `PODS/POD.THICK/PLUGINS/PLUGIN.NIC` |
 | **CI** | every push: `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml` — `cargo test` and `clippy` on `SRC/` alone, the api-shape check, `docker compose config` |
