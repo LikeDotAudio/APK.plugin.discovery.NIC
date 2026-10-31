@@ -25,6 +25,14 @@ use crate::survey::{Interface, NeighbourRow, Survey};
 
 pub const PROTO: &str = "nic";
 
+/// The protocol this host's OWN interfaces are reported under — not `nic`,
+/// which the neighbours it hears use: a box whose interface MAC is also heard
+/// as another interface's neighbour (a bridge, a second NIC on the same LAN)
+/// would otherwise be one device id for two things (ROAD-3461). The engine
+/// files both by their `extra` variant, and judges them by the proof's `by`
+/// (this plugin's token), so the split moves no table row.
+pub const INTERFACE_PROTO: &str = "nic_interface";
+
 pub const INTERFACE_KEYS: [&str; 44] = [
     "name", "model", "role", "physical", "mac", "perm_mac", "mtu", "admin", "operstate", "carrier",
     "speed", "duplex", "bus", "driver", "slot", "hw_ids", "product", "alias", "master", "lower", "vlan",
@@ -218,7 +226,7 @@ pub fn interface_sighting(f: &Interface, dns: &[String]) -> Sighting {
         partner_system: get("partner_system"),
         partner_port: get("partner_port"),
     };
-    Sighting::new(PROTO, if by_mac { mac } else { &f.link.name })
+    Sighting::new(INTERFACE_PROTO, if by_mac { mac } else { &f.link.name })
         .class("Network Interface")
         .made_by("", &get("model").unwrap_or_default())
         .serial(if by_mac { mac } else { &f.link.name })
@@ -370,7 +378,9 @@ mod tests {
         assert_eq!((s.device_class.as_str(), s.model.clone(), s.address.as_str()), ("Network Interface", v(&fields, "model").unwrap(), "00:1b:21:aa:bb:cc"));
         // The id the loop says gone under is the id it was sighted under,
         // and a VLAN borrowing the NIC's MAC gets its own (by name).
-        assert_eq!(s.device_id(), "nic:00:1b:21:aa:bb:cc");
+        assert_eq!(s.device_id(), "nic_interface:00:1b:21:aa:bb:cc");
+        // ROAD-3461: the same MAC heard as a neighbour is a different thing.
+        assert_ne!(s.device_id(), neighbour_gone_id("00:1b:21:aa:bb:cc"));
         let mut vlan = eth0();
         vlan.key = "eth0_20".into();
         vlan.link.name = "eth0.20".into();

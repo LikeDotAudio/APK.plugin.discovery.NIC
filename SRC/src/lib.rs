@@ -183,7 +183,7 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
         let mut this: HashMap<String, String> = HashMap::new();
 
         // Every interface is sighted every sweep (ROAD-3437 step 3): the
-        // engine builds its Network tab from Discovery/nic/+/record. No
+        // engine builds its Network tab from Discovery/nic_interface/+/record. No
         // detail prefix — the runner's retained `name`/`model` would sit on
         // the panel's own leaves of those names.
         let mut interfaces_now = HashSet::new();

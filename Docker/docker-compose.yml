@@ -34,7 +34,7 @@ services:
       # HOW THE DISCOVERY ENGINE RAISES IT (ROAD-3437 step 3A): its launch table
       # is these two labels, equal to config.ini [nic] raise/serves (check.sh raise-labels).
       audio.apk.raise: "compose"
-      audio.apk.serves: "nic"
+      audio.apk.serves: "nic, nic_interface, lldp"
       audio.apk.purpose: "Network interfaces — what is there, what is plugged in, which MAC and IP"
       audio.apk.purpose.what: "apk-nic on host networking: every interface (rtnetlink + /sys/class/net — MAC, burned-in MAC, driver, bus, speed, duplex, carrier, counters, bridge/bond/VLAN), every address, the default gateways and resolvers, the ARP/NDP neighbours, and the switch and port at the far end of each wired port (LLDP/CDP, heard passively). Published unkept under APK.audio/System/Protocols/nic/Device/{Interface,Neighbor,Partner}; one panel per interface."
       audio.apk.purpose.why: "Without it the node's own wiring is invisible to the bus: which port is cabled to which switch port, on which VLAN, with which address, and who answers on it."
