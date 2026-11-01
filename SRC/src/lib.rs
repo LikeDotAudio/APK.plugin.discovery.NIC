@@ -129,6 +129,7 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
         Ok(s) => s,
         Err(why) => {
             eprintln!("🛑 [NIC] {why}");
+            apk_plugin_runner::loopback::fatal(why);
             return;
         }
     };
@@ -179,6 +180,11 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
     loop {
         apk_plugin_runner::tick();
         let s = take(&settings, ears.as_ref(), &mut watched);
+        // TRAFFIC, counted for the loopback telemetry (ROAD-3472): this agent
+        // watches the host, so a survey that read an interface is a packet.
+        if !s.interfaces.is_empty() {
+            apk_plugin_runner::loopback::packet_received();
+        }
         let now = now_secs();
         let mut this: HashMap<String, String> = HashMap::new();
 
@@ -245,6 +251,18 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The manifest the binary compiles in parses, declares the loopback port
+    /// and lists every key of config.ini's [nic] as read (ROAD-3472).
+    #[test]
+    fn the_compiled_in_manifest_parses_and_reads_every_config_key() {
+        let manifest = apkaudio_contracts::embedded_manifest!().expect("agent.toml parses");
+        assert_eq!(manifest.name, "nic");
+        assert_eq!(manifest.telemetry_port, 8205);
+        let config = apk_plugin_runner::ini_to_json(include_str!("../config.ini"));
+        let keys: Vec<&str> = config["nic"].as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(manifest.unread_config_keys(keys), Some(0), "a [nic] key nothing reads");
+    }
 
     #[test]
     fn the_compiled_in_config_parses() {

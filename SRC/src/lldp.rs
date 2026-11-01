@@ -284,9 +284,12 @@ fn read_loop(fd: i32, heard: Heard) {
         if sll.sll_pkttype == 4 {
             continue;
         }
-        if let Some(p) = parse_frame(&buf[..n as usize])
-            && let Ok(mut h) = heard.lock()
-        {
+        let Some(p) = parse_frame(&buf[..n as usize]) else { continue };
+        // TRAFFIC, counted for the loopback telemetry (ROAD-3472): an LLDP or
+        // CDP frame that parsed. The 802.2 socket also hears STP and other
+        // LLC frames, which are not what this agent listens for.
+        apk_plugin_runner::loopback::packet_received();
+        if let Ok(mut h) = heard.lock() {
             h.insert(sll.sll_ifindex, (p, Instant::now()));
         }
     }

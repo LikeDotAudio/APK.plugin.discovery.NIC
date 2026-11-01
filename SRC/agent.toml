@@ -1,0 +1,37 @@
+# Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
+# MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
+#
+# WHAT THIS AGENT IS, compiled into apk-nic by `manifest = "agent.toml"` in
+# src/bin/apk-nic.rs (apkaudio_contracts::embedded_manifest!, ROAD-3472). Not
+# read at run time: the image carries the binary, not this file.
+
+[agent]
+name = "nic"
+kind = "service"
+title = "This machine's network interfaces"
+status = "live"
+summary = "Every interval_s: surveys this host's interfaces from sysfs, its neighbour table from netlink and its resolvers, hears LLDP/CDP link partners on wired ports, and publishes it all unkept with one panel per interface."
+
+[telemetry]
+# GET /status and GET /telemetry on 127.0.0.1:8205 (host networking, so this
+# is the node's loopback and NODE.BareMetal's supervisor reads it). `running`
+# until the first packet, `serving` after. What this agent watches is the host
+# itself, so a packet is one successful read of it: a survey that read at least
+# one interface out of sysfs (src/lib.rs, run_nic_agent's sweep), or one
+# LLDP/CDP frame received on a raw socket that parsed as one, this host's own
+# outgoing copies and other LLC traffic (STP …) excluded (src/lldp.rs,
+# read_loop). A survey that found no interface counts
+# nothing. APK_TELEMETRY_PORT moves it; 0 turns it off.
+port = 8205
+
+[config]
+# Every key of config.ini's [nic] that code reads: raise / serves by
+# apk-plugin-runner (module_raise, module_serves), presence_* by
+# presence::settings_from_config, panels_expire_after_s by panels; the other six
+# by Settings::from_ini (src/lib.rs). A key added there and not here is counted
+# in `unread_config_keys`.
+reads = [
+    "raise", "serves",
+    "interval_s", "ignore_kinds", "sysfs_root", "resolv_conf", "lldp", "lldp_hold_s",
+    "presence_protocols", "presence_inactive_after_s", "panels_expire_after_s",
+]
