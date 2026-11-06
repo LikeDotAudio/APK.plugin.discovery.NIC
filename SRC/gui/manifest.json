@@ -6,6 +6,9 @@
   "nic": {
     "tab": "9_NIC",
     "tree": "7_Device_Consoles",
-    "device_path": "Interface/+"
+    "device_path": "Interface/+",
+    "bim": {
+      "part": "protocol/nic"
+    }
   }
 }
