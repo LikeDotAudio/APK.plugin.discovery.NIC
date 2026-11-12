@@ -95,7 +95,7 @@ fn take(settings: &Settings, ears: Option<&lldp::Listener>, watched: &mut HashSe
 /// One survey with no broker — `apk-nic-list`. `listen` > 0 hears LLDP/CDP
 /// for that long first.
 pub fn survey_once(settings: &Settings, listen: Duration) -> survey::Survey {
-    let ears = if listen.is_zero() { None } else { listener(settings).unwrap_or_else(|e| { eprintln!("⚠️  {e}"); None }) };
+    let ears = if listen.is_zero() { None } else { listener(settings).unwrap_or_else(|e| { apk_plugin_runner::elog!(warn, "⚠️  {e}"); None }) };
     let mut watched = HashSet::new();
     if ears.is_some() {
         take(settings, ears.as_ref(), &mut watched);
@@ -128,7 +128,7 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
     let settings = match Settings::from_ini(CONFIG_INI) {
         Ok(s) => s,
         Err(why) => {
-            eprintln!("🛑 [NIC] {why}");
+            apk_plugin_runner::elog!(error, "🛑 [NIC] {why}");
             apk_plugin_runner::loopback::fatal(why);
             return;
         }
@@ -164,7 +164,7 @@ pub fn run_nic_agent(mqtt_host: &str, mqtt_port: u16) {
         Ok(Some(l)) => (Some(l), Ok(true)),
         Ok(None) => (None, Ok(false)),
         Err(why) => {
-            eprintln!("⚠️  [NIC] {why}");
+            apk_plugin_runner::elog!(warn, "⚠️  [NIC] {why}");
             (None, Err(why))
         }
     };
