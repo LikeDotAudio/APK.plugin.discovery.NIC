@@ -10,14 +10,14 @@ Under `APK.audio/System/Protocols/nic`, QoS 0, never retained, restated every `i
 
 | Topic | Fields |
 |---|---|
-| `Device/Interface/{mac or name}/{field}` | the 44 `INTERFACE_KEYS` (`src/publish.rs:35`) |
+| `Device/Interface/{mac or name}/{field}` | the 44 `INTERFACE_KEYS` (`src/publish.rs:36`) |
 | `Device/Neighbor/{mac}/{field}` | `mac`, `ips`, `interface`, `interface_key`, `state`, `router`, `gateway`, `name`, `last_online` |
 | `Device/Partner/{chassis}/{field}` | `protocol`, `chassis_id`, `name`, `system_description`, `platform`, `port_id`, `port_description`, `vlan`, `management`, `capabilities`, `ttl_s`, `source_mac`, `interface`, `interface_key`, `last_online` |
 | `outgoing/command` (subscribe) | `refresh`, not retained (`src/lib.rs:37`, `:151`) |
 
 An empty value is `-`. Identity is the permanent MAC, never an IP address (`src/survey.rs:7`).
 
-Presence protocols: `nic` (neighbours), `nic_interface` (own interfaces, `src/publish.rs:33`), `lldp` (partners).
+Presence protocols: `nic` (neighbours), `nic_interface` (own interfaces, `src/publish.rs:34`), `lldp` (partners).
 
 ## Kernel and wire interfaces
 
@@ -56,5 +56,29 @@ The binary is built on `apk-plugin-runner` (the `APK.plugin.SDK` repository). Th
 | Loopback telemetry | `GET /status` and `GET /telemetry` on `127.0.0.1:8205`; `APK_TELEMETRY_PORT` moves it, `0` turns it off | `SRC` `agent.toml` `[telemetry]`, `DISCOVERY.Engine/SRC/RUNNER/src/loopback.rs:53` |
 | Presence, retained | `APK.audio/Discovery/nic/{deviceId}`, plus a `presence_topic` leaf beside each device | `DISCOVERY.Engine/SRC/RUNNER/src/presence/mod.rs:4` |
 | Device panels, retained | `APK.audio/System/Gui/Panels/<key>`, built from `gui/manifest.json` and its template | `DISCOVERY.Engine/SRC/RUNNER/src/panels.rs:92` |
+
+## Additions from the line-by-line audit
+
+Paths follow the convention at the top of this page.
+
+### Bus, host and container
+
+| Contract | Detail | Kept at |
+|---|---|---|
+| Interface addresses | JSON with `ip`, `prefix`, `scope`, `flags`, `label`, `broadcast`, `valid_s`, `preferred_s`, `dynamic` | `src/publish.rs:81-87` |
+| Presence | classes `Network Interface`, `Router`, `Network host`, `Switch`, `Network device`; extras `nic_interface`, `nic_neighbor`, `nic_partner` | `src/publish.rs:229-290` |
+| Agent state | `AgentReport` | `src/lib.rs:239-244` |
+| Panel | `device_path` `Interface/+` | `gui/manifest.json` |
+| sysfs attributes | `speed`, `duplex`, `wireless`, `phy80211`, `ifalias`, `device/*`, `statistics/*`; `resolv.conf` `nameserver` lines | `src/sysfs.rs` |
+| `apk-nic-list` | exit 2 on a usage error | `src/bin/apk-nic-list.rs` |
+| Container | `cap_add: NET_RAW`, profile `discovery` | `Docker/docker-compose.yml` |
+
+## Audit coverage
+
+**Read line by line** (16 files): `.github/workflows/ci.yml`, `.gitignore`, `Docker/docker-compose.yml`, `SRC/Cargo.toml`, `SRC/agent.toml`, `SRC/config.ini`, `SRC/gui/manifest.json`, `SRC/src/bin/apk-nic-list.rs`, `SRC/src/bin/apk-nic.rs`, `SRC/src/lib.rs`, `SRC/src/lldp.rs`, `SRC/src/netlink.rs`, `SRC/src/publish.rs`, `SRC/src/self_test.rs`, `SRC/src/survey.rs`, `SRC/src/sysfs.rs`.
+
+Limit of that reading: blank lines, comment-only `//` lines, lines that hold only a closing bracket, and inline `#[cfg(test)]` modules were left out. A line was cut at 300 characters.
+
+**Scanned by script only** for widget types and topics: `SRC/gui/nic/nic.json`.
 
 *Part of APK.audio. MIT Licence.*
