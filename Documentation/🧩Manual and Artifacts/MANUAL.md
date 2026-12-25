@@ -6,7 +6,7 @@ This manual is in ASD-STE100 Simplified Technical English.
 
 ## Purpose
 
-This plugin shows the network interfaces of this computer. It shows what is plugged in, the addresses, the neighbours and the switch port at the far end of each cable. It sends nothing on the wire to find them.
+This plugin shows the network interfaces of this computer. It shows what plugs in, the addresses, the neighbours and the switch port at the far end of each cable. It sends nothing on the wire to find them.
 
 ## Before you start
 
