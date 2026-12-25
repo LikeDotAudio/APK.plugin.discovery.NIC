@@ -1,5 +1,7 @@
 # APK:plugin:NIC
 
+**Documentation:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 This machine's network interfaces on the bus: **what is there, what is plugged into it, which MAC,
 which IP** — every interface, every address, the gateways and resolvers, the ARP/NDP neighbours, and
 the switch and port at the far end of each wired port (LLDP/CDP, heard passively). Read-only.
